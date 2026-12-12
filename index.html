@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Blocks every network request: data opened on this page cannot be sent anywhere by it -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#06153a">
+<title>Advisor Incentive Portal</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root { --navy:#06153a; --royal:#1d4ed8; --gold:#f5c451; --gold-dark:#8a6100; --ink:#12203f; --muted:#5d6b89; --card:#fff; --line:#e3e8f2; }
+  html { background: var(--navy); }
+  body {
+    min-height: 100vh; color: #fff;
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+    background: radial-gradient(circle at 15% 0%, #2456d6 0, transparent 45%),
+                radial-gradient(circle at 100% 30%, #123a94 0, transparent 45%), var(--navy);
+    display: flex; flex-direction: column;
+    padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  }
+  [hidden] { display: none !important; }
+  .wrap { width: 100%; max-width: 1280px; margin: 0 auto; padding: 0 16px; }
+  .demo {
+    background: var(--gold); color: #3a2800; font-size: .8rem; font-weight: 700;
+    text-align: center; padding: 7px 12px;
+  }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 16px; flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: 1.5px; font-size: .85rem; }
+  .brand svg { width: 38px; height: 38px; }
+  .date { color: #c5d2f5; font-size: .85rem; }
+  main { flex: 1; }
+  svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+  .view { animation: in .45s ease both; }
+  @keyframes in { from { opacity: 0; transform: translateY(16px); } }
+
+  /* ---------- Welcome ---------- */
+  #home { max-width: 640px; margin: 0 auto; text-align: center; padding: 36px 16px 30px; }
+  h1 { font-family: Georgia, "Times New Roman", serif; font-size: clamp(1.7rem, 6.5vw, 2.9rem); line-height: 1.18; }
+  h1 em { font-style: normal; color: var(--gold); display: block; }
+  .sub { margin: 14px 0 8px; font-size: 1.08rem; font-weight: 600; color: var(--gold); }
+  .lead { color: #c9d5f7; line-height: 1.6; font-size: .95rem; }
+  .glass {
+    margin-top: 24px; padding: 22px; border-radius: 22px; text-align: left;
+    background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.22);
+    box-shadow: 0 24px 60px rgba(0,0,0,.35);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  }
+  label { font-size: .78rem; font-weight: 700; letter-spacing: 1.5px; color: #dbe4ff; }
+  input[type=text] {
+    width: 100%; margin: 8px 0 12px; padding: 16px; font: 600 1rem inherit; font-family: inherit;
+    border-radius: 14px; border: 2px solid transparent; color: var(--ink); background: #fff;
+  }
+  input[type=text]:focus { outline: 0; border-color: var(--gold); box-shadow: 0 0 0 4px rgba(245,196,81,.3); }
+  input::placeholder { font-weight: 400; font-size: .85rem; color: #7b87a3; }
+  button, .filebtn {
+    font: 700 .9rem "Segoe UI", system-ui, sans-serif; cursor: pointer; border-radius: 12px;
+    min-height: 46px; padding: 10px 18px; border: 1px solid rgba(255,255,255,.3);
+    background: rgba(255,255,255,.1); color: #fff; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  button:hover, .filebtn:hover { filter: brightness(1.12); }
+  button:focus-visible, .filebtn:focus-within { outline: 3px solid var(--gold); outline-offset: 2px; }
+  button svg { width: 18px; height: 18px; }
+  .gold { background: linear-gradient(135deg, #ffe19a, #eeb02f); color: #3a2800; border: 0; box-shadow: 0 8px 22px rgba(238,176,47,.35); }
+  .big { width: 100%; min-height: 56px; font-size: 1.02rem; letter-spacing: 1px; }
+  .note { text-align: center; font-size: .8rem; color: #c5d2f5; margin-top: 12px; }
+  .msg { margin-top: 14px; padding: 13px 15px; border-radius: 12px; font-size: .9rem; line-height: 1.5; background: #fdecec; color: #9d1c1c; }
+  .msg.ok { background: #e6f7ec; color: #11642f; }
+  .loader { margin-top: 16px; text-align: center; font-size: .85rem; }
+  .loader i { display: block; width: 38px; height: 38px; margin: 0 auto 8px; border-radius: 50%; border: 4px solid rgba(255,255,255,.2); border-top-color: var(--gold); animation: turn .8s linear infinite; }
+  @keyframes turn { to { transform: rotate(360deg); } }
+  details { margin-top: 18px; text-align: left; font-size: .85rem; color: #c9d5f7; border: 1px dashed rgba(255,255,255,.3); border-radius: 14px; padding: 12px 15px; }
+  summary { cursor: pointer; font-weight: 700; color: #fff; }
+  details p { margin: 10px 0; line-height: 1.5; }
+  .filebtn input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+
+  /* ---------- Dashboard ---------- */
+  #dash { padding-top: 20px; padding-bottom: 30px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .hero { margin: 18px 0; padding: 22px; border-radius: 20px; background: linear-gradient(120deg, #1d4ed8, #0b1f55); border: 1px solid rgba(245,196,81,.5); box-shadow: 0 18px 40px rgba(0,0,0,.3); }
+  .hero h2 { font-family: Georgia, serif; font-size: clamp(1.5rem, 5.5vw, 2.2rem); color: var(--gold); overflow-wrap: anywhere; }
+  .hero p { margin-top: 8px; line-height: 1.55; color: #dbe4ff; font-size: .93rem; }
+  .hero .code { display: inline-block; margin-top: 12px; padding: 5px 12px; border-radius: 20px; background: rgba(255,255,255,.14); font-size: .82rem; font-weight: 700; }
+  .congrats { margin-bottom: 18px; padding: 16px 18px; border-radius: 16px; background: #fff; color: var(--ink); border-left: 6px solid var(--gold); line-height: 1.6; font-weight: 600; }
+  .cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .card { background: linear-gradient(160deg, #fff, #f1f4fb); color: var(--ink); border-radius: 18px; padding: 16px; box-shadow: 0 12px 28px rgba(0,0,0,.25); min-width: 0; }
+  .card svg { width: 36px; height: 36px; padding: 7px; border-radius: 10px; background: #e8eefc; color: var(--royal); }
+  .card small { display: block; margin: 10px 0 4px; font-size: .72rem; font-weight: 700; letter-spacing: .6px; color: var(--muted); text-transform: uppercase; }
+  .card b { font-size: clamp(1.05rem, 4.6vw, 1.7rem); color: var(--gold-dark); overflow-wrap: anywhere; }
+  .card.paid { border-bottom: 5px solid #16a34a; }
+  .card.unpaid { border-bottom: 5px solid #ea580c; }
+  .panel { margin-top: 18px; background: #fff; color: var(--ink); border-radius: 18px; padding: 16px; box-shadow: 0 12px 28px rgba(0,0,0,.25); }
+  h3 { font-size: 1rem; margin-bottom: 12px; }
+  .split { display: grid; gap: 12px; }
+  .box { border-radius: 14px; padding: 14px; font-size: .88rem; }
+  .box b { display: block; font-size: 1.35rem; margin: 3px 0; }
+  .box.paid { background: #e8f7ee; color: #11642f; }
+  .box.unpaid { background: #fff1e6; color: #9a3f06; }
+  .box.other { background: #eef0f6; color: #3d4a69; }
+  .box ul { margin: 8px 0 0 18px; line-height: 1.5; }
+  .scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: .8rem; }
+  th { text-align: left; padding: 10px 8px; background: #0b1f55; color: #fff; font-size: .72rem; }
+  td { padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  td.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  td.net { font-weight: 800; color: var(--gold-dark); }
+  .tag { display: inline-block; padding: 4px 9px; border-radius: 20px; font-weight: 700; font-size: .74rem; }
+  .t-paid { background: #dcf5e4; color: #11642f; }
+  .t-unpaid { background: #ffe8d6; color: #9a3f06; }
+  .t-hold { background: #fde3e3; color: #a11b1b; }
+  .t-ok { background: #e3ecff; color: #1d40af; }
+  .t-other { background: #eef0f6; color: #3d4a69; }
+  .hold { display: block; margin-top: 4px; color: #a11b1b; font-size: .75rem; font-weight: 600; }
+  .type { font-weight: 700; color: var(--royal); }
+  .warn { margin-top: 14px; background: #fff6da; color: #6b4b00; border-radius: 12px; padding: 12px 14px; font-size: .85rem; line-height: 1.5; }
+  footer { text-align: center; padding: 18px 16px; font-size: .74rem; line-height: 1.6; color: #a9b9e6; }
+  .printonly { display: none; }
+
+  @media (min-width: 900px) {
+    .cards { grid-template-columns: repeat(3, 1fr); }
+    .split { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+  }
+  /* Phones and tablets: each row becomes a card, nothing is hidden */
+  @media screen and (max-width: 1099px) {
+    table, tbody, tr, td { display: block; width: 100%; }
+    thead { display: none; }
+    tr { border: 1px solid var(--line); border-radius: 14px; margin-bottom: 12px; padding: 4px 12px; }
+    td, td.num { display: flex; justify-content: space-between; gap: 14px; text-align: right; white-space: normal; padding: 8px 0; }
+    td:last-child { border-bottom: 0; }
+    td::before { content: attr(data-label); text-align: left; color: var(--muted); font-weight: 600; flex: 0 0 40%; }
+    td > div { min-width: 0; overflow-wrap: anywhere; }
+  }
+  @media print {
+    @page { size: A4 landscape; margin: 10mm; }
+    html, body { background: #fff !important; color: #000; display: block; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; box-shadow: none !important; animation: none !important; }
+    header, footer, .actions, .demo, #home { display: none !important; }
+    .wrap { max-width: none; padding: 0; }
+    .printonly { display: block; font-size: 11px; margin-bottom: 8px; }
+    .hero { background: #fff; border: 2px solid #0b1f55; padding: 10px; margin: 0 0 8px; }
+    .hero h2 { color: #0b1f55; font-size: 18px; }
+    .hero p { color: #000; font-size: 11px; }
+    .hero .code { background: #e8eefc; }
+    .congrats { padding: 8px 10px; font-size: 11px; margin-bottom: 8px; }
+    .cards { grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .card { border: 1px solid #ccd; padding: 8px; break-inside: avoid; }
+    .card svg { display: none; }
+    .card small { margin-top: 0; }
+    .card b { font-size: 15px; }
+    .panel { padding: 0; margin-top: 10px; }
+    .split { grid-template-columns: repeat(3, 1fr); }
+    .box { break-inside: avoid; padding: 8px; }
+    .scroll { overflow: visible; }
+    table { font-size: 8.5px; }
+    th, td { padding: 4px 3px; font-size: 8.5px; }
+    td.num { white-space: normal; }
+    tr { break-inside: avoid; }
+    .tag { font-size: 8px; padding: 2px 4px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .view { animation: none; } }
+</style>
+</head>
+<body>
+
+<div class="demo" id="banner">CONFIDENTIAL · Internal copy · Not a secure production system</div>
+
+<header class="wrap">
+  <div class="brand">
+    <svg viewBox="0 0 24 24" style="color:#f5c451"><path d="M12 2 20 5v6c0 5-3.500 9-8 11-4.500-2-8-6-8-11V5z"/><path d="M8 15v-3m4 3V9m4 6v-5"/></svg>
+    ADVISOR INCENTIVE PORTAL
+  </div>
+  <div class="date" id="today"></div>
+</header>
+
+<main>
+  <section id="home" class="view">
+    <h1>WELCOME TO THE <em>ADVISOR INCENTIVE PORTAL</em></h1>
+    <p class="sub">Your Performance. Your Incentives. Your Achievements.</p>
+    <p class="lead">Your dedication and performance deserve recognition. Check your incentive earnings, payout details and transaction status instantly.</p>
+
+    <form class="glass" id="form" novalidate>
+      <label for="code">ADVISOR CODE</label>
+      <input type="text" id="code" placeholder="Enter your Advisor Code (e.g. F1047659)" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="search" maxlength="30">
+      <button class="gold big" type="submit" id="go">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-5-5"/></svg>CHECK MY INCENTIVE
+      </button>
+      <p class="note">🔒 Please enter your registered Advisor Code to view your incentive statement.</p>
+      <div class="loader" id="loader" hidden role="status"><i></i>Searching your incentive records…</div>
+      <div class="msg" id="error" hidden role="alert"></div>
+      <button type="button" id="again" hidden style="margin-top:10px;width:100%;background:var(--royal)">CLEAR / SEARCH AGAIN</button>
+    </form>
+    
+    <details id="admin">
+      <summary>Office use: open an incentive file</summary>
+      <p>Choose the Excel workbook (.xlsx) or a .csv file. It is read on this device only, is not uploaded or saved, and is cleared when the page is closed. Anyone using this screen can then search any code, so do not leave it open for others.</p>
+      <label class="filebtn">📂 Choose file<input type="file" id="file" accept=".xlsx,.csv"></label>
+      <button type="button" id="unload" hidden>Remove loaded file</button>
+      <div class="msg ok" id="fileMsg" hidden role="status"></div>
+    </details>
+  </section>
+
+  <section id="dash" class="view wrap" hidden></section>
+</main>
+
+<footer>An Advisor Code is not a password and does not provide secure authentication.<br>Figures are for information; please confirm payments with your bank statement.</footer>
+
+<script>
+"use strict";
+
+/* CONFIDENTIAL: real advisor records. Anyone who has this file can read all of them.
+   Order: month, cycle, remarks, code, name, gross, tds%, tds, net, bank,
+          transaction status, paid status */
+const DATA = [
+  ["Nov-26", "Nov 2026 P2", "Nov 2026 P2_Hold due to Own po…", "F1047659", "YASH PAL", 7627.12, 2, 153, 7475, "UNION BANK OF INDIA", "Hold due to Own policy", "Unpaid"],
+  ["Nov-26", "Nov 2026 P3", "Nov 2026 P3", "F1050960", "Sadia Zaidi", 132.4, 2, 3, 130, "IDBI BANK", "OK to Pay", "Paid"],
+  ["Nov-26", "Nov 2026 P3", "Nov 2026 P3_Hold due to own po…", "F1050025", "REKHA REKHA", 131.57, 2, 3, 129, "CANARA BANK", "Hold due to Own policy", "Unpaid"],
+  ["Nov-26", "Oct 2026 P2", "Oct 2026 P2", "F1045878", "ANSH SAPRA", 15104.23, 2, 302, 14802, "HDFC BANK", "OK to Pay", "Paid"],
+  ["Nov-26", "Oct 2026 P2", "Oct 2026 P2", "F1046929", "RIYA CHOPRA", 17796.61, 2, 356, 17441, "STATE BANK OF INDIA", "OK to Pay", "Paid"],
+  ["Nov-26", "Oct 2026 P2", "Oct 2026 P2", "F1047940", "Nitin Saxena", 1588.98, 2, 32, 1557, "KOTAK MAHINDRA BANK LIMITED", "OK to Pay", "Paid"],
+  ["Nov-26", "Oct 2026 P2", "Oct 2026 P2", "F1050960", "Sadia Zaidi", 132.39, 2, 3, 130, "IDBI BANK", "OK to Pay", "Paid"],
+  ["Nov-26", "Oct 2026 P2", "Oct 2026 P2", "F1053616", "Muskan Muskan", 1588.98, 2, 32, 1557, "BANK OF BARODA", "OK to Pay", "Paid"],
+  ["Nov-26", "Oct 2026 P2", "Oct 2026 P2", "F1053729", "Lavesh Kumar", 139654.7, 2, 2793, 136862, "STATE BANK OF INDIA", "OK to Pay", "Paid"],
+  ["Nov-26", "Oct 2026 P2", "Oct 2026 P2", "F1053974", "Amaan Khan", 241525.42, 2, 4831, 236695, "STATE BANK OF INDIA", "OK to Pay", "Paid"],
+  ["Nov-26", "Oct 2026 P3", "Oct 2026 P3", "F1047730", "SUCHIRITA MANCHANDA", 71059.31, 2, 1421, 69638, "BANK OF BARODA", "OK to Pay", "Paid"],
+  ["Nov-26", "Oct 2026 P3", "Oct 2026 P3", "F1053729", "Lavesh Kumar", 64118.64, 2, 1282, 62836, "STATE BANK OF INDIA", "OK to Pay", "Paid"],
+  ["Nov-26", "Oct 2026 P3", "Oct 2026 P3", "F1053978", "HARSHVARDHAN HARSHVA…", 8262.71, 2, 165, 8097, "UNION BANK OF INDIA", "OK to Pay", "Paid"],
+  ["Nov-26", "Oct 2026 P3", "Oct 2026 P3", "F1053989", "Harsh Yadav", 25656.63, 2, 513, 25143, "BANK OF BARODA", "OK to Pay", "Paid"],
+  ["Nov-26", "TDA Aug.26", "Agency TDA Aug.26", "F1047659", "YASH PAL", 847.46, 2, 17, 831, "UNION BANK OF INDIA", "OK to Pay", "Paid"],
+  ["Nov-26", "TDA Aug.26", "Agency TDA Aug.26", "F1047730", "SUCHIRITA MANCHANDA", 2542.37, 2, 51, 2492, "BANK OF BARODA", "OK to Pay", "Paid"],
+  ["Nov-26", "TDA Aug.26", "Agency TDA Aug.26", "F1048279", "RAMJI DAS", 2118.64, 2, 42, 2076, "HDFC BANK", "OK to Pay", "Paid"],
+  ["Nov-26", "VA-ZMA Conte…", "Agency VA-ZMA Contest Payout", "F1047730", "SUCHIRITA MANCHANDA", 2118.64, 2, 42, 2076, "BANK OF BARODA", "OK to Pay", "Paid"],
+  ["Nov-26", "VA-ZMA Conte…", "Agency VA-ZMA Contest Payout", "F1048279", "RAMJI DAS", 847.46, 2, 17, 831, "HDFC BANK", "OK to Pay", "Paid"],
+  ["Nov-26", "VA-ZMA Conte…", "Agency VA-ZMA Contest Payout", "F1050960", "Sadia Zaidi", 847.46, 2, 17, 831, "IDBI BANK", "OK to Pay", "Paid"]
+];
+const FIELDS = ["month","cycle","remarks","code","name","gross","rate","tds","net","bank","txn","paid"];
+
+const $ = id => document.getElementById(id);
+const norm = c => String(c ?? "").trim().toUpperCase();
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const show = v => v === "" || v === null || v === undefined ? "—" : esc(v);
+const inr = n => n === null ? "—" : new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
+const builtInRecords = () => DATA.map(r => Object.fromEntries(FIELDS.map((f, i) => [f, r[i]])));
+
+let records = builtInRecords();
+let isDemo = false;
+let timer = 0;
+
+/* ---------- Payout type: taken only from the Remarks text ---------- */
+function readRemarks(text) {
+  const parts = String(text || "").split(/_|(?=\bhold\b)/i).map(p => p.trim()).filter(Boolean);
+  const hold = parts.filter(p => /\bhold\b/i.test(p)).join("; ");
+  const type = parts.filter(p => !/\bhold\b/i.test(p)).join(" ")
+    .replace(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*[\s.'\-\/]*(20)?\d{2}\b/gi, " ")   // month + year
+    .replace(/\bP\d+\b/gi, " ")                                                                          // cycle number
+    .replace(/^[\s\-–:,.|()]+|[\s\-–:,.|(]+$/g, "")
+    .replace(/\s+/g, " ");
+  return { type: /[a-z]/i.test(type) ? type : "Not specified in remarks", hold };
+}
+
+const statusOf = r => {
+  const s = String(r.paid || "").trim().toLowerCase();
+  return s === "paid" ? "paid" : s === "unpaid" ? "unpaid" : "other";
+};
+
+/* ---------- Totals (summed in paise to avoid rounding drift) ---------- */
+const sum = (list, key) => list.reduce((t, r) => t + (r[key] === null ? 0 : Math.round(r[key] * 100)), 0) / 100;
+function summarise(list) {
+  const by = s => list.filter(r => statusOf(r) === s);
+  return {
+    gross: sum(list, "gross"), tds: sum(list, "tds"), net: sum(list, "net"),
+    paid: sum(by("paid"), "net"), unpaid: sum(by("unpaid"), "net"), other: sum(by("other"), "net"),
+    paidList: by("paid"), unpaidList: by("unpaid"), otherList: by("other"), count: list.length
+  };
+}
+
+/* Exact match only: no partial codes */
+const findRecords = input => norm(input) ? records.filter(r => norm(r.code) === norm(input)) : [];
+
+/* ---------- Screens ---------- */
+function resetSearch() {
+  clearTimeout(timer);
+  $("code").value = "";
+  $("error").hidden = $("again").hidden = $("loader").hidden = true;
+  $("go").disabled = false;
+}
+
+function goHome() {
+  resetSearch();
+  $("dash").innerHTML = "";           // remove the previous advisor's details from the page
+  $("dash").hidden = true;
+  $("home").hidden = false;
+  document.title = "Advisor Incentive Portal";
+  scrollTo(0, 0);
+}
+
+function fail(message) {
+  $("error").textContent = message;
+  $("error").hidden = $("again").hidden = false;
+}
+
+$("form").addEventListener("submit", e => {
+  e.preventDefault();
+  clearTimeout(timer);
+  const code = $("code").value;
+  $("error").hidden = $("again").hidden = true;
+  if (!norm(code)) return fail("Please enter your Advisor Code.");
+  $("loader").hidden = false;
+  $("go").disabled = true;
+  timer = setTimeout(() => {
+    $("loader").hidden = true;
+    $("go").disabled = false;
+    const list = findRecords(code);
+    if (!list.length) return fail("Sorry! We could not find any incentive records for this Advisor Code. Please check the code and try again.");
+    render(list);
+  }, 700);
+});
+
+const ICON = {
+  gross: '<path d="M7 5h10M7 9h10M9 5c8 0 8 9 0 9H7l8 6"/>',
+  net: '<path d="M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h12"/><path d="M17 13.5h.1"/>',
+  tds: '<path d="M6 3h9l4 4v14H6zM9 16l6-6M9.500 10.500h.1M14.500 15.500h.1"/>',
+  paid: '<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
+  unpaid: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  count: '<path d="M8 6h12M8 12h12M8 18h12M4 6h.1M4 12h.1M4 18h.1"/>'
+};
+const card = (icon, label, value, cls = "") =>
+  `<div class="card ${cls}"><svg viewBox="0 0 24 24">${ICON[icon]}</svg><small>${label}</small><b>${value}</b></div>`;
+
+function message(t) {
+  const out = [];
+  if (t.paidList.length) out.push(`Congratulations! You have successfully received ${inr(t.paid)} in incentives. Keep up the excellent performance!`);
+  if (t.paidList.length && t.unpaidList.length) out.push(`You also have ${inr(t.unpaid)} marked as unpaid in your incentive statement.`);
+  if (!t.paidList.length && t.unpaidList.length === t.count) out.push(`Your incentive records are available. Check the transaction status and payment details below. Marked as unpaid: ${inr(t.unpaid)}.`);
+  else if (!t.paidList.length && t.unpaidList.length) out.push(`You have ${inr(t.unpaid)} marked as unpaid in your incentive statement.`);
+  if (t.otherList.length) out.push(`${inr(t.other)} has a different or blank payment status; it is shown separately below.`);
+  return out.join(" ");
+}
+
+function box(cls, title, list, total) {
+  const cycles = list.map(r => `<li>${show(r.cycle)}: ${inr(r.net)}</li>`).join("");
+  return `<div class="box ${cls}">${title}<b>${inr(total)}</b>${list.length} record(s)${cycles ? `<ul>${cycles}</ul>` : ""}</div>`;
+}
+
+function row(r) {
+  const info = readRemarks(r.remarks), st = statusOf(r);
+  const txnClass = /hold/i.test(r.txn) ? "t-hold" : /ok to pay/i.test(r.txn) ? "t-ok" : "t-other";
+  const rate = r.rate === null ? "—" : `${+r.rate.toFixed(2)}%`;
+  const cell = (label, html, cls = "") => `<td class="${cls}" data-label="${label}"><div>${html}</div></td>`;
+  return "<tr>" +
+    cell("Month", show(r.month)) +
+    cell("Cycle", show(r.cycle)) +
+    cell("Incentive / Payout Type", `<span class="type">${esc(info.type)}</span>`) +
+    cell("Original Remarks", show(r.remarks) + (info.hold ? `<span class="hold">⚠ Hold reason: ${esc(info.hold)}</span>` : "")) +
+    cell("Advisor Code", show(r.code)) +
+    cell("Agent Name", show(r.name)) +
+    cell("Gross Commission", inr(r.gross), "num") +
+    cell("TDS %", rate, "num") +
+    cell("TDS Amount", inr(r.tds), "num") +
+    cell("Net Commission", inr(r.net), "num net") +
+    cell("Bank Name", show(r.bank)) +
+    cell("Transaction Status", `<span class="tag ${txnClass}">${show(r.txn)}</span>`) +
+    cell("Paid / Unpaid", `<span class="tag t-${st}">${show(r.paid)}</span>`) +
+    "</tr>";
+}
+
+function render(list) {
+  const t = summarise(list);
+  const names = [...new Set(list.map(r => String(r.name || "").trim()).filter(Boolean))];
+  const name = names[0] || "Advisor";
+  const code = norm(list[0].code);
+  const now = new Date().toLocaleString("en-IN", { dateStyle: "long", timeStyle: "short" });
+  const missing = list.some(r => [r.gross, r.tds, r.net].includes(null));
+  const heads = ["Month","Cycle","Incentive / Payout Type","Original Remarks","Advisor Code","Agent Name","Gross Commission","TDS %","TDS Amount","Net Commission","Bank Name","Transaction Status","Paid / Unpaid"];
+
+  $("dash").innerHTML = `
+    <div class="actions">
+      <button type="button" data-act="home">← BACK TO HOME</button>
+      <button type="button" data-act="search">SEARCH ANOTHER ADVISOR</button>
+      <button type="button" data-act="print">🖨 PRINT STATEMENT</button>
+      <button type="button" class="gold" data-act="pdf">⬇ SAVE AS PDF</button>
+    </div>
+    <div class="printonly"><strong>ADVISOR INCENTIVE PORTAL — INCENTIVE STATEMENT</strong><br>Generated on ${esc(now)}${isDemo ? " · DEMONSTRATION DATA" : ""}</div>
+    <div class="hero">
+      <h2>Congratulations, ${esc(name)}!</h2>
+      <p><strong>Welcome to your incentive dashboard.</strong><br>Your hard work and dedication are creating opportunities. Thank you for your continued contribution and association.</p>
+      <span class="code">Advisor Code: ${esc(code)} · ${t.count} transaction(s)</span>
+    </div>
+    <div class="congrats">${esc(message(t))}</div>
+    ${names.length > 1 ? `<div class="warn">This code appears with more than one name in the source: ${names.map(esc).join(", ")}. Please report this to the office.</div>` : ""}
+    <div class="cards">
+      ${card("gross", "Total Gross Incentive", inr(t.gross))}
+      ${card("net", "Total Net Incentive", inr(t.net))}
+      ${card("tds", "Total TDS Deducted", inr(t.tds))}
+      ${card("paid", "Amount Successfully Paid", inr(t.paid), "paid")}
+      ${card("unpaid", "Pending / Unpaid Amount", inr(t.unpaid), "unpaid")}
+      ${card("count", "Total Incentive Records", t.count)}
+    </div>
+    ${missing ? '<div class="warn">Some amounts are missing or unreadable in the source. They show as "—" and are not included in totals.</div>' : ""}
+    <div class="panel"><h3>Paid and Unpaid Summary</h3><div class="split">
+      ${box("paid", "Paid", t.paidList, t.paid)}
+      ${box("unpaid", "Unpaid", t.unpaidList, t.unpaid)}
+      ${t.otherList.length ? box("other", "Other / blank status", t.otherList, t.other) : ""}
+    </div></div>
+    <div class="panel"><h3>Cycle-wise Incentive Details</h3><div class="scroll">
+      <table><thead><tr>${heads.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>${list.map(row).join("")}</tbody></table>
+    </div></div>`;
+
+  $("home").hidden = true;
+  $("dash").hidden = false;
+  document.title = `Incentive Statement ${code.replace(/[^A-Z0-9]/g, "")}`;   // becomes the PDF file name
+  scrollTo(0, 0);
+}
+
+$("dash").addEventListener("click", e => {
+  const act = e.target.closest("button")?.dataset.act;
+  if (act === "home") goHome();
+  if (act === "search") { goHome(); $("code").focus(); }
+  if (act === "print") window.print();
+  if (act === "pdf") { alert('In the print window, choose "Save as PDF" as the printer, then save.'); window.print(); }
+});
+$("again").addEventListener("click", () => { resetSearch(); $("code").focus(); });
+
+/* ---------- Reading .xlsx / .csv on this device (no libraries) ---------- */
+function parseCSV(text) {
+  const rows = [[]]; let cell = "", quoted = false;
+  text = text.replace(/^﻿/, "");
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (quoted) {
+      if (c === '"' && text[i + 1] === '"') { cell += '"'; i++; }
+      else if (c === '"') quoted = false;
+      else cell += c;
+    } else if (c === '"') quoted = true;
+    else if (c === ",") { rows.at(-1).push(cell); cell = ""; }
+    else if (c === "\n") { rows.at(-1).push(cell); cell = ""; rows.push([]); }
+    else if (c !== "\r") cell += c;
+  }
+  rows.at(-1).push(cell);
+  return rows;
+}
+
+async function unzip(buffer) {
+  const view = new DataView(buffer), bytes = new Uint8Array(buffer);
+  let end = bytes.length - 22;
+  while (end >= 0 && view.getUint32(end, true) !== 0x06054b50) end--;
+  if (end < 0) throw new Error("This is not a readable .xlsx file (it may be password protected).");
+  const entries = {};
+  let p = view.getUint32(end + 16, true);
+  for (let n = view.getUint16(end + 10, true); n > 0; n--) {
+    const method = view.getUint16(p + 10, true), size = view.getUint32(p + 20, true);
+    const nameLen = view.getUint16(p + 28, true), local = view.getUint32(p + 42, true);
+    const name = new TextDecoder().decode(bytes.subarray(p + 46, p + 46 + nameLen));
+    entries[name] = { method, size, local };
+    p += 46 + nameLen + view.getUint16(p + 30, true) + view.getUint16(p + 32, true);
+  }
+  return async name => {
+    const e = entries[name];
+    if (!e) return null;
+    const start = e.local + 30 + view.getUint16(e.local + 26, true) + view.getUint16(e.local + 28, true);
+    let data = new Blob([bytes.subarray(start, start + e.size)]);
+    if (e.method === 8) data = await new Response(data.stream().pipeThrough(new DecompressionStream("deflate-raw"))).blob();
+    return new DOMParser().parseFromString(await data.text(), "application/xml");
+  };
+}
+
+const tags = (node, name) => Array.from(node.getElementsByTagNameNS("*", name));
+
+async function parseXLSX(buffer) {
+  const read = await unzip(buffer);
+  const book = await read("xl/workbook.xml"), rels = await read("xl/_rels/workbook.xml.rels");
+  if (!book || !rels) throw new Error("This workbook could not be read.");
+  const sst = await read("xl/sharedStrings.xml");
+  const strings = sst ? tags(sst, "si").map(si => tags(si, "t").filter(t => t.parentNode.localName !== "rPh").map(t => t.textContent).join("")) : [];
+  const sheets = tags(book, "sheet").map(s => ({
+    name: s.getAttribute("name"),
+    id: s.getAttributeNS("http://schemas.openxmlformats.org/officeDocument/2006/relationships", "id")
+  })).sort((a, b) => /advisor/i.test(b.name) - /advisor/i.test(a.name));
+
+  for (const sheet of sheets) {
+    const rel = tags(rels, "Relationship").find(r => r.getAttribute("Id") === sheet.id);
+    if (!rel) continue;
+    const target = rel.getAttribute("Target");
+    const xml = await read(target.startsWith("/") ? target.slice(1) : "xl/" + target);
+    if (!xml) continue;
+    const rows = tags(xml, "row").map(row => {
+      const out = [];
+      let next = 0;
+      for (const c of tags(row, "c")) {
+        const letters = (c.getAttribute("r") || "").match(/^[A-Z]+/);
+        const col = letters ? [...letters[0]].reduce((n, ch) => n * 26 + ch.charCodeAt(0) - 64, 0) - 1 : next;
+        next = col + 1;
+        const type = c.getAttribute("t");
+        const v = tags(c, "v")[0]?.textContent ?? "";
+        out[col] = type === "s" ? strings[+v] : type === "inlineStr" ? tags(c, "t").map(t => t.textContent).join("")
+                 : type === "e" ? "" : (type === "str" || v === "") ? v : Number(v);
+      }
+      return out;
+    });
+    if (findHeader(rows)) return rows;
+  }
+  throw new Error("No sheet with Advisor Code and Net Commission columns was found.");
+}
+
+/* Match columns by their heading, so column order does not matter */
+function findHeader(rows) {
+  for (let i = 0; i < Math.min(rows.length, 20); i++) {
+    const h = Array.from(rows[i] || [], v => String(v ?? "").toLowerCase().replace(/\s+/g, " ").trim());
+    const find = re => h.findIndex(x => re.test(x));
+    const tds = h.map((x, n) => /^tds/.test(x) ? n : -1).filter(n => n >= 0);
+    const rate = tds.find(n => /%|percent|rate/.test(h[n]));
+    const amount = tds.find(n => /am(oun)?t/.test(h[n]));
+    const col = {
+      month: find(/^mon/), cycle: find(/cycle/), remarks: find(/remark/),
+      code: find(/(advisor|adviser|agent).*code/), name: find(/(agent|advisor|adviser).*name/),
+      gross: find(/gross.*comm/), net: find(/net.*comm/), bank: find(/bank.*name/),
+      txn: find(/transaction.*status/), paid: find(/paid.*unpaid|payment status/),
+      // two "TDS" columns in the source: the first is the percentage, the second the amount
+      rate: rate ?? (tds.length > 1 ? tds[0] : -1),
+      tds: amount ?? (tds.length > 1 ? tds[1] : tds[0] ?? -1)
+    };
+    if (col.code >= 0 && col.net >= 0) return { index: i, col };
+  }
+  return null;
+}
+
+function toNumber(v) {
+  if (typeof v === "number") return Number.isFinite(v) ? v : null;
+  const s = String(v ?? "").replace(/[₹,%\s]/g, "");
+  return s === "" || isNaN(Number(s)) ? null : Number(s);
+}
+
+function toText(v) {
+  // Excel stores dates as day numbers
+  if (typeof v === "number" && v > 30000 && v < 80000) {
+    const d = new Date(Date.UTC(1899, 11, 30) + v * 86400000);
+    return d.toLocaleString("en-GB", { month: "short", timeZone: "UTC" }).slice(0, 3) + "-" + String(d.getUTCFullYear()).slice(2);
+  }
+  return String(v ?? "").trim();
+}
+
+function toRecords(rows) {
+  const head = findHeader(rows);
+  if (!head) throw new Error("The file needs at least Advisor Code and Net Commission column headings.");
+  const out = [];
+  for (const cells of rows.slice(head.index + 1)) {
+    const r = {};
+    for (const f of FIELDS) {
+      const raw = head.col[f] >= 0 ? cells[head.col[f]] : "";
+      if (["gross", "tds", "net"].includes(f)) r[f] = toNumber(raw);
+      else if (f === "rate") {
+        const n = toNumber(raw);
+        r[f] = n === null ? null : (typeof raw === "number" && n <= 1 ? n * 100 : n);
+      } else r[f] = f === "month" || f === "cycle" ? toText(raw) : String(raw ?? "").trim();
+    }
+    if (r.code) out.push(r);
+  }
+  return { list: out, missing: Object.keys(head.col).filter(k => head.col[k] < 0) };
+}
+
+function note(text, ok) {
+  $("fileMsg").textContent = text;
+  $("fileMsg").hidden = false;
+  $("fileMsg").classList.toggle("ok", ok);
+}
+
+function setSource(list, demo) {
+  records = list;
+  $("unload").hidden = demo === null;
+  resetSearch();
+}
+
+$("file").addEventListener("change", async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  note("Reading file…", true);
+  try {
+    let rows;
+    if (/\.csv$/i.test(file.name)) rows = parseCSV(await file.text());
+    else if (/\.xlsx$/i.test(file.name)) rows = await parseXLSX(await file.arrayBuffer());
+    else throw new Error("Please choose a .xlsx or .csv file.");
+    const { list, missing } = toRecords(rows);
+    if (!list.length) throw new Error("No records were found in this file.");
+    setSource(list, false);
+    note(`Loaded ${list.length.toLocaleString("en-IN")} records.` + (missing.length ? ` Columns not found: ${missing.join(", ")}.` : ""), true);
+  } catch (err) {
+    note(err.message || "The file could not be read.", false);
+  }
+  e.target.value = "";
+});
+
+$("unload").addEventListener("click", () => {
+  setSource(builtInRecords(), null);
+  note("Loaded file removed. Built-in records restored.", true);
+});
+
+$("today").textContent = new Date().toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "long", year: "numeric" });
+</script>
+</body>
+</html>
