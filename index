@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101c34">
+  <meta name="description" content="Advisor incentive lookup demo. Enter your advisor code to view incentive and payout details.">
+  <title>Advisor Incentive Portal</title>
+  <style>
+    :root {
+      --navy: #101c34;
+      --navy-2: #182a49;
+      --ink: #18243a;
+      --muted: #68758b;
+      --line: #e5eaf1;
+      --paper: #ffffff;
+      --canvas: #f3f6fa;
+      --gold: #e5b85c;
+      --gold-dark: #9a6a16;
+      --green: #157a52;
+      --green-bg: #e8f7ef;
+      --red: #b33d42;
+      --red-bg: #fff0f0;
+      --blue-bg: #edf3ff;
+      --shadow: 0 18px 48px rgba(16, 28, 52, .09);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: var(--canvas); }
+    .hero {
+      color: #fff;
+      background: radial-gradient(circle at 85% 15%, rgba(229,184,92,.18), transparent 28%), linear-gradient(120deg, var(--navy), var(--navy-2));
+      padding: 28px 18px 94px;
+    }
+    .hero-inner, main, .footer-inner { width: min(1040px, 100%); margin: 0 auto; }
+    .topline { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 11px; font-size: 13px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+    .brand-mark { width: 38px; height: 38px; display: grid; place-items: center; border: 1px solid rgba(229,184,92,.55); border-radius: 12px; color: var(--gold); font-weight: 900; letter-spacing: 0; }
+    .date-tag { color: #d7dfed; border: 1px solid rgba(255,255,255,.18); border-radius: 999px; padding: 8px 12px; font-size: 11px; letter-spacing: .06em; }
+    .hero-copy { padding: 42px 0 0; max-width: 680px; }
+    .eyebrow { margin: 0 0 10px; color: var(--gold); font-size: 11px; font-weight: 800; letter-spacing: .17em; text-transform: uppercase; }
+    h1 { margin: 0; font-size: clamp(32px, 5vw, 50px); line-height: 1.08; letter-spacing: -.04em; }
+    .hero-copy p { margin: 14px 0 0; max-width: 580px; color: #cbd5e4; font-size: 15px; line-height: 1.65; }
+    main { padding: 0 18px 48px; margin-top: -62px; }
+    .lookup-card { position: relative; background: var(--paper); border: 1px solid rgba(229,234,241,.9); border-radius: 20px; padding: 24px; box-shadow: var(--shadow); }
+    .lookup-title { margin: 0 0 7px; font-size: 18px; letter-spacing: -.02em; }
+    .lookup-help { margin: 0 0 18px; color: var(--muted); font-size: 13px; }
+    .search-row { display: flex; gap: 10px; }
+    .input-wrap { flex: 1; min-width: 0; position: relative; }
+    input { width: 100%; height: 52px; border: 1px solid #d9e0e9; border-radius: 12px; padding: 0 15px; color: var(--ink); background: #fbfcfe; font: inherit; font-size: 16px; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; outline: none; }
+    input:focus { border-color: #b98a35; box-shadow: 0 0 0 4px rgba(229,184,92,.18); }
+    button { min-width: 168px; height: 52px; border: 0; border-radius: 12px; padding: 0 20px; color: #1b2432; background: linear-gradient(135deg, #f0cd7e, var(--gold)); cursor: pointer; font: inherit; font-size: 14px; font-weight: 850; box-shadow: 0 7px 16px rgba(192,143,47,.2); }
+    button:hover { filter: brightness(1.035); transform: translateY(-1px); }
+    button:active { transform: translateY(0); }
+    .form-error { min-height: 18px; margin: 9px 0 0; color: var(--red); font-size: 12px; }
+    .hint { margin: 1px 0 0; color: #8a95a7; font-size: 11px; }
+    #result { margin-top: 22px; }
+    .hidden { display: none !important; }
+    .welcome { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; margin: 0 0 17px; }
+    .welcome h2 { margin: 0; font-size: clamp(22px, 3vw, 28px); letter-spacing: -.035em; }
+    .welcome p { margin: 6px 0 0; color: var(--muted); font-size: 13px; }
+    .code-chip { flex: 0 0 auto; padding: 8px 11px; color: #43516a; background: #f0f3f8; border-radius: 8px; font: 750 12px ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .stat { border: 1px solid var(--line); border-radius: 14px; padding: 16px; background: #fff; min-width: 0; }
+    .stat-label { color: var(--muted); font-size: 11px; font-weight: 750; letter-spacing: .06em; text-transform: uppercase; }
+    .stat-value { margin-top: 8px; color: var(--ink); font-size: clamp(17px, 2.5vw, 23px); font-weight: 850; letter-spacing: -.04em; overflow-wrap: anywhere; }
+    .stat-sub { margin-top: 5px; color: #8994a5; font-size: 11px; }
+    .stat.net { background: #fffbf1; border-color: #f1e3c5; }
+    .stat.net .stat-value { color: #855a11; }
+    .details-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+    .detail-card { padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: #fbfcfe; }
+    .detail-label { color: var(--muted); font-size: 11px; font-weight: 750; letter-spacing: .06em; text-transform: uppercase; }
+    .detail-value { margin-top: 7px; font-size: 14px; font-weight: 800; overflow-wrap: anywhere; }
+    .congrats { margin-top: 14px; padding: 15px 17px; border: 1px solid #cdebd9; border-radius: 13px; color: #155b3c; background: var(--green-bg); font-size: 13px; line-height: 1.55; }
+    .congrats.pending { border-color: #f2d6d6; color: #8e3035; background: var(--red-bg); }
+    .section-head { display: flex; align-items: end; justify-content: space-between; gap: 10px; margin: 25px 0 11px; }
+    .section-head h3 { margin: 0; font-size: 16px; letter-spacing: -.02em; }
+    .section-head span { color: var(--muted); font-size: 11px; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 13px; background: #fff; }
+    table { width: 100%; min-width: 1080px; border-collapse: collapse; font-size: 12px; }
+    th { padding: 12px 11px; color: #5d6a7e; background: #f5f7fa; border-bottom: 1px solid var(--line); font-size: 10px; letter-spacing: .07em; text-align: left; text-transform: uppercase; white-space: nowrap; }
+    td { padding: 12px 11px; border-bottom: 1px solid #edf0f4; vertical-align: top; line-height: 1.45; }
+    tbody tr:last-child td { border-bottom: 0; }
+    td.money { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    td.muted { color: var(--muted); }
+    .status-pill { display: inline-block; border-radius: 999px; padding: 5px 8px; font-size: 10px; font-weight: 800; white-space: nowrap; }
+    .status-pill.paid, .status-pill.ok { color: var(--green); background: var(--green-bg); }
+    .status-pill.unpaid, .status-pill.hold { color: var(--red); background: var(--red-bg); }
+    .small-note { margin: 10px 1px 0; color: #7b8798; font-size: 11px; line-height: 1.55; }
+    .empty { padding: 30px 12px 20px; color: var(--muted); text-align: center; }
+    .empty-mark { width: 46px; height: 46px; display: grid; place-items: center; margin: 0 auto 12px; border-radius: 15px; color: #9b741f; background: #fff7e6; font-size: 22px; }
+    .empty strong { display: block; color: var(--ink); font-size: 14px; }
+    .empty p { margin: 6px 0 0; font-size: 12px; }
+    .data-warning { margin-top: 22px; padding: 14px 16px; border: 1px solid #efdcae; border-radius: 12px; color: #72521c; background: #fff9e9; font-size: 11px; line-height: 1.6; }
+    .data-warning strong { color: #5b3d0c; }
+    footer { padding: 0 18px 28px; color: #8994a5; text-align: center; font-size: 11px; }
+    @media (max-width: 720px) {
+      .hero { padding-top: 20px; padding-bottom: 82px; }
+      .date-tag { font-size: 9px; padding: 7px 9px; }
+      .hero-copy { padding-top: 35px; }
+      .hero-copy p { font-size: 13px; }
+      main { padding-left: 12px; padding-right: 12px; }
+      .lookup-card { padding: 18px 14px; border-radius: 16px; }
+      .search-row { flex-direction: column; }
+      button { width: 100%; }
+      .stat-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+      .stat { padding: 13px; }
+      .details-grid { grid-template-columns: 1fr; gap: 8px; }
+      .welcome { align-items: flex-start; }
+      .code-chip { font-size: 10px; }
+    }
+    @media (max-width: 390px) {
+      .brand { font-size: 10px; letter-spacing: .08em; }
+      .brand-mark { width: 33px; height: 33px; }
+      .date-tag { max-width: 125px; text-align: center; line-height: 1.35; }
+      .welcome { display: block; }
+      .code-chip { display: inline-block; margin-top: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="topline">
+        <div class="brand"><span class="brand-mark">AI</span><span>Advisor Incentive Portal</span></div>
+        <div class="date-tag">PAYOUT DATED 10 DEC 2026</div>
+      </div>
+      <div class="hero-copy">
+        <p class="eyebrow">Your performance. Your payout.</p>
+        <h1>Know your incentive<br>at a glance.</h1>
+        <p>Enter your advisor code to view your incentive summary, bank name, payout status and cycle-wise commission details.</p>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="lookup-card" aria-labelledby="lookupTitle">
+      <h2 class="lookup-title" id="lookupTitle">Check your incentive</h2>
+      <p class="lookup-help">Use the advisor code printed in your payout statement.</p>
+      <form id="lookupForm" novalidate>
+        <div class="search-row">
+          <div class="input-wrap">
+            <input id="advisorCode" name="advisorCode" type="text" inputmode="text" autocomplete="off" maxlength="8" placeholder="Example: F1047659" aria-label="Advisor code">
+          </div>
+          <button type="submit">View my incentive <span aria-hidden="true">→</span></button>
+        </div>
+        <p class="form-error" id="formError" role="alert"></p>
+        <p class="hint">Advisor codes in this sample begin with F10.</p>
+      </form>
+
+      <div id="emptyState" class="empty">
+        <div class="empty-mark" aria-hidden="true">₹</div>
+        <strong>Your incentive details will appear here</strong>
+        <p>Enter your advisor code above and select “View my incentive”.</p>
+      </div>
+
+      <section id="result" class="hidden" aria-live="polite" aria-atomic="true">
+        <div class="welcome">
+          <div>
+            <h2 id="welcomeName">Welcome!</h2>
+            <p>Here is your incentive statement for the available payout records.</p>
+          </div>
+          <div class="code-chip" id="resultCode"></div>
+        </div>
+
+        <div class="stat-grid">
+          <article class="stat">
+            <div class="stat-label">Total incentive · Gross</div>
+            <div class="stat-value" id="grossTotal">₹0</div>
+            <div class="stat-sub">Before TDS deduction</div>
+          </article>
+          <article class="stat net">
+            <div class="stat-label">Net incentive</div>
+            <div class="stat-value" id="netTotal">₹0</div>
+            <div class="stat-sub">Sum of Net Commission entries</div>
+          </article>
+          <article class="stat">
+            <div class="stat-label">TDS deducted</div>
+            <div class="stat-value" id="tdsTotal">₹0</div>
+            <div class="stat-sub">As shown in the statement</div>
+          </article>
+          <article class="stat">
+            <div class="stat-label">Paid / unpaid entries</div>
+            <div class="stat-value" id="paidCounts">0 / 0</div>
+            <div class="stat-sub">Paid count / Unpaid count</div>
+          </article>
+        </div>
+
+        <div class="details-grid">
+          <article class="detail-card">
+            <div class="detail-label">Bank name</div>
+            <div class="detail-value" id="bankName">—</div>
+          </article>
+          <article class="detail-card">
+            <div class="detail-label">Payment summary</div>
+            <div class="detail-value" id="paymentSummary">—</div>
+          </article>
+        </div>
+
+        <div id="congrats" class="congrats"></div>
+
+        <div class="section-head">
+          <h3>Cycle-wise incentive details, including payout type</h3>
+          <span id="rowCount">0 records</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Statement month</th>
+                <th>Cycle</th>
+                <th>Incentive / payout type</th>
+                <th>Remarks</th>
+                <th>Gross commission</th>
+                <th>TDS %</th>
+                <th>TDS amount</th>
+                <th>Net commission</th>
+                <th>Bank name</th>
+                <th>Transaction status</th>
+                <th>Paid / unpaid</th>
+              </tr>
+            </thead>
+            <tbody id="detailRows"></tbody>
+          </table>
+        </div>
+        <p class="small-note">“Incentive / payout type” is taken from the wording in the Remarks column. In these visible rows, the remarks explicitly identify “Agency TDA” and “Agency VA-ZMA Contest Payout”. Where the remarks only show a cycle or a hold reason, the type is shown as “Not specified in remarks” rather than guessed.</p>
+        <p class="small-note">The Net Incentive total is calculated by adding the individual Net Commission values shown in the statement. These values are rounded in the source sheet, so the total may differ slightly from gross commission minus total TDS.</p>
+      </section>
+
+      <div class="data-warning">
+        <strong>Important — sample data and privacy:</strong> This page contains only the 20 rows visible in the supplied screenshot, not the complete workbook. The screenshot shows bank names, not bank account numbers. This GitHub Pages demo stores its sample records inside the page source; anyone who can access a published copy can inspect all included records. Do not publish real advisor payout details in a public repository. A production portal needs a secure, authenticated backend that returns only the signed-in advisor’s records.
+      </div>
+    </section>
+  </main>
+  <footer><div class="footer-inner">Advisor Incentive Portal · Sample lookup built from the supplied payout screenshot</div></footer>
+
+  <script>
+    // Sample records transcribed from the 20 visible rows in the supplied screenshot.
+    // Replace this array only after obtaining the complete, approved payout dataset.
+    const PAYOUTS = [
+      { month: "Nov-26", cycle: "Nov 2026 P2", remarks: "Nov 2026 P2 — Hold due to Own policy", code: "F1047659", name: "YASH PAL", gross: 7627.12, tdsRate: "2%", tds: 153, net: 7475, bank: "UNION BANK OF INDIA", transaction: "Hold due to Own policy", paid: "Unpaid" },
+      { month: "Nov-26", cycle: "Nov 2026 P3", remarks: "Nov 2026 P3", code: "F1050960", name: "Sadia Zaidi", gross: 132.40, tdsRate: "2%", tds: 3, net: 130, bank: "IDBI BANK", transaction: "OK to Pay", paid: "Paid" },
+      { month: "Nov-26", cycle: "Nov 2026 P3", remarks: "Nov 2026 P3 — Hold due to own policy", code: "F1050025", name: "REKHA REKHA", gross: 131.57, tdsRate: "2%", tds: 3, net: 129, bank: "CANARA BANK", transaction: "Hold due to own policy", paid: "Unpaid" },
+      { month: "Nov-26", cycle: "Oct 2026 P2", remarks: "Oct 2026 P2", code: "F1045878", name: "ANSH SAPRA", gross: 15104.23, tdsRate: "2%", tds: 302, net: 14802, bank: "HDFC BANK", transaction: "OK to Pay", paid: "Paid" },
+      { month: "Nov-26", cycle: "Oct 2026 P2", remarks: "Oct 2026 P2", code: "F1046929", name: "RIYA CHOPRA", gross: 17796.61, tdsRate: "2%", tds: 356, net: 17441, bank: "STATE BANK OF INDIA", transaction: "OK to Pay", paid: "Paid" },
+      { month: "Nov-26", cycle: "Oct 2026 P2", remarks: "Oct 2026 P2", code: "F1047940", name: "Nitin Saxena", gross: 1588.98, tdsRate: "2%", tds: 32, net: 1557, bank: "KOTAK MAHINDRA BANK LIMITED", transaction: "OK to Pay", paid: "Paid" },
+      { month: "Nov-26", cycle: "Oct 2026 P2", remarks: "Oct 2026 P2", code: "F1050960", name: "Sadia Zaidi", gross: 132.39, tdsRate: "2%", tds: 3, net: 130, bank: "IDBI BANK", transaction: "OK to Pay", paid: "Paid" },
+      { month: "Nov-26", cycle: "Oct 2026 P2", remarks: "Oct 2026 P2", code: "F1053616", name: "Muskan Muskan", gross: 1588.98, tdsRate: "2%", tds: 32, net: 1557, bank: "BANK OF BARODA", transaction: "OK to Pay", paid: "Paid" },
+      { month: "Nov-26", cycle: "Oct 2026 P2", remarks: "Oct 2026 P2", code: "F1053729", name: "Lavesh Kumar", gross: 139654.70, tdsRate: "2%", tds: 2793, net: 136862, bank: "STATE BANK OF INDIA", transaction: "OK to Pay", paid: "Paid" },
+      { month: "Nov-26", cycle: "Oct 2026 P2", remarks: "Oct 2026 P2", code: "F1053974", name: "Amaan Khan", gross: 241525.42, tdsRate: "2%", tds: 4831, net: 236695, bank: "STATE BANK OF INDIA", transaction: "OK to Pay", paid: "Paid" },
+      { month: "Nov-26", cycle: "Oct 2026 P3", remarks: "Oct 2026 P3", code: "F1047730", name: "SUCHIRITA MANCHANDA", gross: 71059.31, tdsRate: "2%", tds: 1421, net: 69638, bank: "BANK OF BARODA", transaction: "OK to Pay", paid: "Paid" },
+      { month: "Nov-26", cycle: "Oct 2026 P3", remarks: "Oct 2026 P3", code: "F1053729", name: "Lavesh Kumar", gross: 64118.64, tdsRate: "2%", tds: 1282, net: 62836, bank: "STATE BANK OF INDIA", transaction: "OK to Pay", paid: "Paid" },
+      { month: "Nov-26", cycle: "Oct 2026 P3", remarks: "Oct 2026 P3", code: "F1053978", name: "HARSHVARDHAN HARSHVA…", gross: 8262.71, tdsRate: "2%", tds: 165, net: 8097, bank: "UNION BANK OF INDIA", transaction: "OK to Pay", paid: "Paid" },
+      { month: "Nov-26", cycle: "Oct 2026 P3", remarks: "Oct 2026 P3", code: "F1053989", name: "Harsh Yadav", gross: 25656.63, tdsRate: "2%", tds: 513, net: 25143, bank: "BANK OF BARODA", transaction: "OK to Pay", paid: "Paid" },
+      { month: "Nov-26", cycle: "Agency TDA Aug.26", remarks: "Agency TDA Aug.26", code: "F1047659", name: "YASH PAL", gross: 847.46, tdsRate: "2%", tds: 17, net: 831, bank: "UNION BANK OF INDIA", transaction: "OK to Pay", paid: "Paid" },
+      { month: "Nov-26", cycle: "Agency TDA Aug.26", remarks: "Agency TDA Aug.26", code: "F1047730", name: "SUCHIRITA MANCHANDA", gross: 2542.37, tdsRate: "2%", tds: 51, net: 2492, bank: "BANK OF BARODA", transaction: "OK to Pay", paid: "Paid" },
+      { month: "Nov-26", cycle: "Agency TDA Aug.26", remarks: "Agency TDA Aug.26", code: "F1048279", name: "RAMJI DAS", gross: 2118.64, tdsRate: "2%", tds: 42, net: 2076, bank: "HDFC BANK", transaction: "OK to Pay", paid: "Paid" },
+      { month: "Nov-26", cycle: "Agency VA-ZMA Contest Payout", remarks: "Agency VA-ZMA Contest Payout", code: "F1047730", name: "SUCHIRITA MANCHANDA", gross: 2118.64, tdsRate: "2%", tds: 42, net: 2076, bank: "BANK OF BARODA", transaction: "OK to Pay", paid: "Paid" },
+      { month: "Nov-26", cycle: "Agency VA-ZMA Contest Payout", remarks: "Agency VA-ZMA Contest Payout", code: "F1048279", name: "RAMJI DAS", gross: 847.46, tdsRate: "2%", tds: 17, net: 831, bank: "HDFC BANK", transaction: "OK to Pay", paid: "Paid" },
+      { month: "Nov-26", cycle: "Agency VA-ZMA Contest Payout", remarks: "Agency VA-ZMA Contest Payout", code: "F1050960", name: "Sadia Zaidi", gross: 847.46, tdsRate: "2%", tds: 17, net: 831, bank: "IDBI BANK", transaction: "OK to Pay", paid: "Paid" }
+    ];
+
+    const money = (value, decimals = 0) => new Intl.NumberFormat("en-IN", {
+      style: "currency", currency: "INR", minimumFractionDigits: decimals, maximumFractionDigits: decimals
+    }).format(value);
+
+    const form = document.getElementById("lookupForm");
+    const input = document.getElementById("advisorCode");
+    const error = document.getElementById("formError");
+    const result = document.getElementById("result");
+    const emptyState = document.getElementById("emptyState");
+
+    input.addEventListener("input", () => {
+      input.value = input.value.toUpperCase().replace(/\s+/g, "");
+      error.textContent = "";
+    });
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      // Normalize the entered code so f1047659 and F1047659 match equally.
+      const code = input.value.trim().replace(/\s+/g, "").toUpperCase();
+      if (!/^F10\d{5}$/i.test(code)) {
+        result.classList.add("hidden");
+        emptyState.classList.remove("hidden");
+        error.textContent = "Please enter a valid advisor code in the format F1047659.";
+        return;
+      }
+      const records = PAYOUTS.filter(item => String(item.code).trim().toUpperCase() === code);
+      if (!records.length) {
+        result.classList.add("hidden");
+        emptyState.classList.remove("hidden");
+        error.textContent = "No matching record was found in this sample. Please check the advisor code.";
+        return;
+      }
+      error.textContent = "";
+      emptyState.classList.add("hidden");
+      renderResult(code, records);
+    });
+
+    // Identify payout type only where the Remarks text explicitly states it.
+    // A cycle label alone is not treated as an incentive type.
+    function getIncentiveType(remarks) {
+      const text = String(remarks || "").toLowerCase();
+      if (text.includes("agency va-zma contest payout")) return "Agency VA-ZMA Contest Payout";
+      if (text.includes("agency tda")) return "Agency TDA";
+      return "Not specified in remarks";
+    }
+
+    function renderResult(code, records) {
+      const first = records[0];
+      const gross = records.reduce((sum, item) => sum + item.gross, 0);
+      const tds = records.reduce((sum, item) => sum + item.tds, 0);
+      const net = records.reduce((sum, item) => sum + item.net, 0);
+      const paidRecords = records.filter(item => item.paid === "Paid");
+      const unpaidRecords = records.filter(item => item.paid === "Unpaid");
+      const paidAmount = paidRecords.reduce((sum, item) => sum + item.net, 0);
+      const unpaidAmount = unpaidRecords.reduce((sum, item) => sum + item.net, 0);
+      const banks = [...new Set(records.map(item => item.bank))];
+      const transactions = [...new Set(records.map(item => item.transaction))];
+
+      document.getElementById("welcomeName").textContent = `Welcome, ${first.name}!`;
+      document.getElementById("resultCode").textContent = code;
+      document.getElementById("grossTotal").textContent = money(gross, 2);
+      document.getElementById("netTotal").textContent = money(net, 0);
+      document.getElementById("tdsTotal").textContent = money(tds, 0);
+      document.getElementById("paidCounts").textContent = `${paidRecords.length} / ${unpaidRecords.length}`;
+      document.getElementById("bankName").textContent = banks.join(" · ");
+      document.getElementById("paymentSummary").textContent = `${money(paidAmount)} paid · ${money(unpaidAmount)} unpaid`;
+      document.getElementById("rowCount").textContent = `${records.length} ${records.length === 1 ? "record" : "records"}`;
+
+      const congrats = document.getElementById("congrats");
+      congrats.classList.toggle("pending", unpaidAmount > 0);
+      if (paidAmount > 0 && unpaidAmount > 0) {
+        congrats.textContent = `Congratulations! ${money(paidAmount)} is marked as Paid. ${money(unpaidAmount)} remains Unpaid. Transaction status in the pending entry: ${transactions.filter(s => s.toLowerCase().includes("hold")).join(", ") || "See details below"}.`;
+      } else if (paidAmount > 0) {
+        congrats.textContent = `Congratulations! Your net incentive of ${money(paidAmount)} is marked as Paid in the available statement records.`;
+      } else {
+        congrats.textContent = `Your net incentive of ${money(net)} is recorded, but it is currently marked Unpaid. Please review the transaction remarks and follow up with the concerned payout team.`;
+      }
+
+      const body = document.getElementById("detailRows");
+      body.replaceChildren();
+      records.forEach(item => {
+        const tr = document.createElement("tr");
+        const cells = [
+          { value: item.month, cls: "muted" },
+          { value: item.cycle },
+          { value: getIncentiveType(item.remarks) },
+          { value: item.remarks, cls: "muted" },
+          { value: money(item.gross, 2), cls: "money" },
+          { value: item.tdsRate, cls: "money" },
+          { value: money(item.tds), cls: "money" },
+          { value: money(item.net), cls: "money" },
+          { value: item.bank },
+          { value: item.transaction, pill: item.transaction.toLowerCase().includes("hold") ? "hold" : "ok" },
+          { value: item.paid, pill: item.paid.toLowerCase() }
+        ];
+        cells.forEach(cell => {
+          const td = document.createElement("td");
+          if (cell.cls) td.className = cell.cls;
+          if (cell.pill) {
+            const span = document.createElement("span");
+            span.className = `status-pill ${cell.pill}`;
+            span.textContent = cell.value;
+            td.appendChild(span);
+          } else {
+            td.textContent = cell.value;
+          }
+          tr.appendChild(td);
+        });
+        body.appendChild(tr);
+      });
+      result.classList.remove("hidden");
+    }
+  </script>
+</body>
+</html>
